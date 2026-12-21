@@ -1,7 +1,7 @@
 name: sharp_paper
-description: Sharp Paper - a Markdown workspace. Write, preview, export.
+description: Sharp Paper - a sharp Markdown reader and writer. Open, read, edit, export.
 publish_to: "none"
-version: 1.0.0+1
+version: 1.1.0+2
 
 environment:
   sdk: ">=3.5.0 <4.0.0"
@@ -9,6 +9,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: ^1.11.1
   iconsax_plus: ^1.0.0
   provider: ^6.1.2
   markdown: ^7.2.2
@@ -17,18 +18,19 @@ dependencies:
   file_selector: ^1.0.3
   shared_preferences: ^2.3.2
   url_launcher: ^6.3.0
-  material_ui: ^1.14.0
-  cupertino_ui: ^1.1.8
+  permission_handler: ">=11.3.0 <13.0.0"
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ">=5.0.0"
+  flutter_launcher_icons: ">=0.14.0 <0.15.0"
+  flutter_native_splash: ^2.4.0
 
 flutter:
   uses-material-design: true
   assets:
-    - assets/images/
+    - assets/brand/logo.png
   fonts:
     - family: PlusJakartaSans
       fonts:
@@ -36,3 +38,30 @@ flutter:
     - family: JetBrainsMono
       fonts:
         - asset: assets/fonts/JetBrainsMono.ttf
+
+# dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/brand/icon.png
+  adaptive_icon_background: "#FCF4E3"
+  adaptive_icon_foreground: assets/brand/icon_foreground.png
+  remove_alpha_ios: true
+  web:
+    generate: true
+    image_path: assets/brand/icon.png
+    background_color: "#FCF4E3"
+    theme_color: "#F26B22"
+
+# dart run flutter_native_splash:create
+flutter_native_splash:
+  color: "#FCF4E3"
+  image: assets/brand/splash.png
+  color_dark: "#101A2D"
+  image_dark: assets/brand/splash.png
+  android_12:
+    color: "#FCF4E3"
+    image: assets/brand/splash.png
+    color_dark: "#101A2D"
+    image_dark: assets/brand/splash.png
+  web: false

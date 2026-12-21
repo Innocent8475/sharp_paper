@@ -31,7 +31,7 @@ class _ExportScreenState extends State<ExportScreen> {
       context,
       doc: doc,
       format: f,
-      confirm: app.settings.exportOptions,
+      confirm: app.settings.confirmExport,
       action: () => ExportService.export(doc, f, captureKey: _captureKey),
     );
     if (ok) app.markExport();
@@ -85,12 +85,13 @@ class _ExportScreenState extends State<ExportScreen> {
       ),
       body: Stack(
         fit: StackFit.expand,
-        clipBehavior: Clip.none,
+        clipBehavior: Clip.hardEdge,
         children: [
-          // Off-screen render of the document, captured for "Export to Image".
+          // A full-size render of the document, captured for "Export to Image".
+          // It is painted underneath the opaque page below, so it never shows.
           if (doc != null)
             Positioned(
-              left: -4000,
+              left: 0,
               top: 0,
               width: 390,
               child: IgnorePointer(
@@ -113,7 +114,13 @@ class _ExportScreenState extends State<ExportScreen> {
               ),
             ),
           Positioned.fill(
-            child: ListView(
+            child: ColoredBox(
+              color: sp.bg,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  CustomPaint(painter: DotPainter(sp.dot)),
+                  ListView(
               padding: const EdgeInsets.fromLTRB(24, 14, 24, 16),
               children: [
                 Text('Export your document',
@@ -158,6 +165,9 @@ class _ExportScreenState extends State<ExportScreen> {
                     ),
                   ),
               ],
+            ),
+                ],
+              ),
             ),
           ),
         ],

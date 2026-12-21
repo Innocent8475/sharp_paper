@@ -18,7 +18,10 @@ class StatsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sp = SP.of(context);
-    final stats = context.watch<AppState>().stats;
+    final app = context.watch<AppState>();
+    final stats = app.stats;
+    final words = app.totalWords;
+    final wordLabel = words >= 10000 ? '${(words / 1000).toStringAsFixed(0)}k' : (words >= 1000 ? '${(words / 1000).toStringAsFixed(1)}k' : '$words');
 
     Widget tile(String n, String l) => Expanded(
           child: SharpBox(
@@ -48,6 +51,8 @@ class StatsScreen extends StatelessWidget {
           height: 44,
           child: Row(
             children: [
+              const BackBtn(),
+              const SizedBox(width: 14),
               Container(
                 width: 22,
                 height: 22,
@@ -71,11 +76,11 @@ class StatsScreen extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  tile('${stats.created}', 'Docs\nCreated'),
+                  tile('${app.docs.length}', 'Docs\nin app'),
                   const SizedBox(width: 8),
-                  tile('${stats.exports}', 'Exports'),
+                  tile('${stats.exports}', 'Exports\nmade'),
                   const SizedBox(width: 8),
-                  tile('98%', 'Happy\nUsers'),
+                  tile(wordLabel, 'Words\nwritten'),
                 ],
               ),
             ),

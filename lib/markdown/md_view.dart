@@ -7,6 +7,14 @@ import 'package:url_launcher/url_launcher.dart';
 import '../theme/tokens.dart';
 import '../theme/type.dart';
 
+/// A heading found while rendering; used for the outline sheet.
+class OutlineItem {
+  final int level;
+  final String text;
+  final GlobalKey key;
+  const OutlineItem(this.level, this.text, this.key);
+}
+
 /// Renders Markdown with the Sharp Paper typography.
 class MdView extends StatefulWidget {
   const MdView({
@@ -15,6 +23,7 @@ class MdView extends StatefulWidget {
     this.onToggleTask,
     this.colors,
     this.fontScale = 1,
+    this.outline,
   });
 
   final String data;
@@ -25,6 +34,9 @@ class MdView extends StatefulWidget {
   /// Force a token set (used by the image export so it is always "paper").
   final SP? colors;
   final double fontScale;
+
+  /// Receives the headings after every build (for the outline sheet).
+  final ValueNotifier<List<OutlineItem>>? outline;
 
   @override
   State<MdView> createState() => _MdViewState();
@@ -40,6 +52,8 @@ class _MdViewState extends State<MdView> {
   final List<TapGestureRecognizer> _rec = [];
   int _task = 0;
   late SP _sp;
+  final List<OutlineItem> _headings = [];
+  final Map<int, GlobalKey> _keys = {};
 
   @override
   void dispose() {
@@ -66,6 +80,7 @@ class _MdViewState extends State<MdView> {
       });
     }
     _task = 0;
+    _headings.clear();
 
     final doc = md.Document(
       extensionSet: md.ExtensionSet.gitHubFlavored,
@@ -75,6 +90,13 @@ class _MdViewState extends State<MdView> {
       widget.data.replaceAll('\r\n', '\n').split('\n'),
     );
     final blocks = _blocks(nodes);
+    final outline = widget.outline;
+    if (outline != null) {
+      final list = List<OutlineItem>.of(_headings);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) outline.value = list;
+      });
+    }
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -168,8 +190,14 @@ class _MdViewState extends State<MdView> {
     final (size, weight, color, top) = styles[level]!;
     final s = ui(size * _k,
         w: weight, color: color, h: level == 1 ? 1.1 : 1.2, ls: level <= 2 ? -0.6 : -0.2);
+    final idx = _headings.length;
+    final key = _keys.putIfAbsent(idx, () => GlobalKey());
+    _headings.add(OutlineItem(level, e.textContent.trim(), key));
     return _Block(
-      Text.rich(TextSpan(children: _inline(e.children ?? [], s)), style: s),
+      KeyedSubtree(
+        key: key,
+        child: Text.rich(TextSpan(children: _inline(e.children ?? [], s)), style: s),
+      ),
       top,
     );
   }
@@ -333,37 +361,9 @@ class _MdViewState extends State<MdView> {
       padding: const EdgeInsets.all(16),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        child: Text.rich(TextSpan(children: _highlight(text, s)), style: s),
+        child: Text(text, style: s),
       ),
     );
-  }
-
-  static final _codeRe = RegExp(
-    r'''("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\\n]|\\.)*`)|(//.*)|(\b\d+(?:\.\d+)?\b)|(\b(?:const|let|var|function|return|if|else|for|while|import|from|export|class|new|true|false|null|def|async|await|final|void)\b)''',
-  );
-
-  List<InlineSpan> _highlight(String text, TextStyle s) {
-    final spans = <InlineSpan>[];
-    var last = 0;
-    for (final m in _codeRe.allMatches(text)) {
-      if (m.start > last) {
-        spans.add(TextSpan(text: text.substring(last, m.start)));
-      }
-      Color c;
-      if (m.group(1) != null) {
-        c = const Color(0xFFF7C948);
-      } else if (m.group(2) != null) {
-        c = const Color(0xFF7C88A6);
-      } else if (m.group(3) != null) {
-        c = const Color(0xFFFF9A5C);
-      } else {
-        c = const Color(0xFF5FD4C4);
-      }
-      spans.add(TextSpan(text: m.group(0), style: s.copyWith(color: c)));
-      last = m.end;
-    }
-    if (last < text.length) spans.add(TextSpan(text: text.substring(last)));
-    return spans;
   }
 
   // ---- tables ------------------------------------------------------------
@@ -445,12 +445,7 @@ class _MdViewState extends State<MdView> {
           case 'code':
             out.add(TextSpan(
               text: n.textContent,
-              style: mono(
-                (s.fontSize ?? 18) * 0.86,
-                w: 500,
-                color: _sp.dark ? const Color(0xFFFFB27F) : const Color(0xFFC2480C),
-                bg: Palette.orange.withValues(alpha: 0.13),
-              ),
+              style: mono((s.fontSize ?? 18) * 0.88, w: 600, color: s.color),
             ));
           case 'a':
             final href = n.attributes['href'];

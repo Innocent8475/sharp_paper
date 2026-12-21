@@ -78,6 +78,7 @@ class ExportService {
     await WidgetsBinding.instance.endOfFrame;
     final ctx = key?.currentContext;
     if (ctx == null) throw StateError('Nothing to capture');
+    // ignore: use_build_context_synchronously
     final boundary = ctx.findRenderObject() as RenderRepaintBoundary;
     final ui.Image image = await boundary.toImage(pixelRatio: 2.5);
     final data = await image.toByteData(format: ui.ImageByteFormat.png);

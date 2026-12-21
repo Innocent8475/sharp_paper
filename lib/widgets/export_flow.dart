@@ -6,7 +6,10 @@ import '../services/export_service.dart';
 import '../theme/tokens.dart';
 import '../theme/type.dart';
 import '../utils/insets.dart';
+import 'paper_screen.dart' show DotPainter;
 import 'sharp_box.dart';
+
+const _dark = Color(0xFF0E1527);
 
 enum _Stage { confirm, busy, success, error }
 
@@ -23,8 +26,8 @@ Future<bool> runExportFlow(
     context: context,
     barrierDismissible: false,
     barrierLabel: 'Export',
-    barrierColor: Palette.modalScrim,
-    transitionDuration: const Duration(milliseconds: 160),
+    barrierColor: _dark,
+    transitionDuration: const Duration(milliseconds: 140),
     transitionBuilder: (_, a, __, child) => FadeTransition(opacity: a, child: child),
     pageBuilder: (_, __, ___) =>
         _ExportDialog(format: format, confirm: confirm, action: action),
@@ -77,9 +80,12 @@ class _ExportDialogState extends State<_ExportDialog> {
     return PopScope(
       canPop: false,
       child: Material(
-        type: MaterialType.transparency,
+        color: _dark,
         child: Stack(
           children: [
+            Positioned.fill(
+              child: CustomPaint(painter: DotPainter(const Color(0x14FCF4E3))),
+            ),
             if (_stage == _Stage.confirm || (_stage == _Stage.busy && widget.confirm))
               Center(child: _card(context)),
             if (_stage == _Stage.busy && !widget.confirm)

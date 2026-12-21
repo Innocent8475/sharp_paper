@@ -2,46 +2,34 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../models/doc.dart';
-import '../screens/editor_screen.dart';
-import '../screens/preview_screen.dart';
+import '../screens/doc_screen.dart';
 import '../services/file_service.dart';
 import '../state/app_state.dart';
 import '../widgets/messages.dart';
 
 class Nav {
-  static Route<T> _route<T>(Widget page, {bool instant = false}) {
-    if (instant) {
-      return PageRouteBuilder<T>(
-        pageBuilder: (_, __, ___) => page,
-        transitionDuration: Duration.zero,
-        reverseTransitionDuration: Duration.zero,
-      );
-    }
-    return MaterialPageRoute<T>(builder: (_) => page);
-  }
-
   static Future<T?> push<T>(BuildContext context, Widget page) =>
-      Navigator.of(context).push<T>(_route<T>(page));
+      Navigator.of(context).push<T>(MaterialPageRoute<T>(builder: (_) => page));
 
-  /// Opens the editor. With [preview] the preview is stacked on top, so back
-  /// from the preview lands in the editor (quick switch).
+  /// Opens a document. Existing documents open in the reader by default
+  /// (changeable in Settings); empty ones go straight to the editor.
   static void openDoc(
     BuildContext context,
     Doc doc, {
-    bool preview = false,
+    bool? edit,
     bool replace = false,
   }) {
+    final app = context.read<AppState>();
+    final startEditing = edit ?? (!app.settings.readerFirst || doc.content.trim().isEmpty);
+    app.touch(doc);
+    final route = MaterialPageRoute<void>(
+      builder: (_) => DocScreen(docId: doc.id, startEditing: startEditing),
+    );
     final nav = Navigator.of(context);
-    final editor = _route<void>(EditorScreen(docId: doc.id), instant: preview);
     if (replace) {
-      nav.pushReplacement(editor);
+      nav.pushReplacement(route);
     } else {
-      nav.push(editor);
-    }
-    if (preview) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (nav.mounted) nav.push(_route<void>(PreviewScreen(docId: doc.id)));
-      });
+      nav.push(route);
     }
   }
 
@@ -49,18 +37,38 @@ class Nav {
     final app = context.read<AppState>();
     final doc = app.createDoc();
     app.completeOnboarding();
-    openDoc(context, doc, replace: replace);
+    openDoc(context, doc, edit: true, replace: replace);
   }
 
-  static Future<void> importFile(BuildContext context, {bool replace = false}) async {
+  /// Opens a file from device storage in place.
+  static Future<void> openPath(BuildContext context, String path) async {
     final app = context.read<AppState>();
     try {
-      final f = await FileService.pickMarkdown();
-      if (f == null) return;
-      final doc = app.createDoc(title: f.name, content: f.content, autoTitle: false);
-      app.completeOnboarding();
+      final doc = await app.openFile(path);
       if (!context.mounted) return;
-      openDoc(context, doc, preview: app.settings.autoPreview, replace: replace);
+      openDoc(context, doc);
+    } catch (_) {
+      if (context.mounted) {
+        showMessage(context, 'Could not open that file. It may have moved or access was denied.');
+      }
+    }
+  }
+
+  /// System file picker (multi-select). Picked files are imported as copies.
+  static Future<void> importFiles(BuildContext context, {bool replace = false}) async {
+    final app = context.read<AppState>();
+    try {
+      final picked = await FileService.pickMarkdownFiles();
+      if (picked.isEmpty) return;
+      Doc? first;
+      for (final f in picked) {
+        final d = app.createDoc(title: f.name, content: f.content, autoTitle: false);
+        first ??= d;
+      }
+      app.completeOnboarding();
+      if (picked.length > 1) showGlobalMessage('Imported ${picked.length} files');
+      if (!context.mounted) return;
+      openDoc(context, first!, replace: replace && picked.length == 1);
     } catch (_) {
       if (context.mounted) showMessage(context, 'Could not open that file');
     }

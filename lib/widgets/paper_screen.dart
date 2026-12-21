@@ -6,8 +6,8 @@ import '../theme/type.dart';
 import '../utils/insets.dart';
 import 'buttons.dart';
 
-class _DotPainter extends CustomPainter {
-  _DotPainter(this.color);
+class DotPainter extends CustomPainter {
+  DotPainter(this.color);
   final Color color;
 
   @override
@@ -22,7 +22,7 @@ class _DotPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_DotPainter old) => old.color != color;
+  bool shouldRepaint(DotPainter old) => old.color != color;
 }
 
 /// Page scaffold: dotted paper background, edge-to-edge, top inset applied.
@@ -54,7 +54,7 @@ class PaperScreen extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           RepaintBoundary(
-            child: CustomPaint(painter: _DotPainter(sp.dot)),
+            child: CustomPaint(painter: DotPainter(sp.dot)),
           ),
           Padding(
             padding: EdgeInsets.only(top: ins.top, left: ins.left, right: ins.right),
@@ -118,7 +118,7 @@ class BackBtn extends StatelessWidget {
       );
 }
 
-/// Orange square + wordmark.
+/// App logo + wordmark.
 class Brand extends StatelessWidget {
   const Brand({super.key, this.size = 20});
   final double size;
@@ -128,16 +128,13 @@ class Brand extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: size * 0.9,
-          height: size * 0.9,
-          decoration: BoxDecoration(
-            color: Palette.orange,
-            border: Border.all(color: sp.border, width: 2),
-            borderRadius: BorderRadius.circular(3),
-          ),
+        Image.asset(
+          'assets/brand/logo.png',
+          width: size * 1.7,
+          height: size * 1.7,
+          filterQuality: FilterQuality.medium,
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: 8),
         Text('Sharp Paper', style: ui(size, w: 800, color: sp.ink, ls: -0.3)),
       ],
     );

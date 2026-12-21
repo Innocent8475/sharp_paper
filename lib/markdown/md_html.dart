@@ -35,8 +35,7 @@ String buildHtml({required String title, required String markdown}) {
   a { color: #1B9C90; font-weight: 700; }
   img { max-width: 100%; border-radius: 6px; }
   hr { border: 0; border-top: 2px solid #111A2E; margin: 2em 0; }
-  code { font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; font-size: .88em;
-         background: rgba(242,107,34,.13); color: #C2480C; padding: .1em .35em; border-radius: 4px; }
+  code { font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; font-size: .88em; font-weight: 600; }
   pre { background: #111A2E; color: #FCF4E3; padding: 16px; border-radius: 8px; overflow-x: auto; page-break-inside: avoid; }
   pre code { background: none; color: inherit; padding: 0; font-size: .9em; }
   blockquote { border-left: 4px solid #F26B22; background: rgba(242,107,34,.09); padding: .6em 1em; color: #5A6074; font-style: italic; }

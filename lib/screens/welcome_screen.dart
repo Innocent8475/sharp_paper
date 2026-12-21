@@ -74,10 +74,10 @@ class WelcomeScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 14),
                 SharpButton(
-                  label: 'Open File',
+                  label: 'Open Files',
                   kind: BtnKind.outline,
                   icon: Icon(IconsaxPlusBroken.folder_open, size: 22, color: sp.ink),
-                  onTap: () => Nav.importFile(context, replace: replace),
+                  onTap: () => Nav.importFiles(context, replace: replace),
                 ),
               ],
             ),
